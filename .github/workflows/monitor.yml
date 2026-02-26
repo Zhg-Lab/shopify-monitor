@@ -1,0 +1,32 @@
+name: Shopify Monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: "是否调试模式 (true/false)"
+        required: false
+        default: "false"
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: pip install requests
+      
+      - name: Run monitor
+        env:
+          SENDKEY: ${{ secrets.SENDKEY }}
+          DEBUG: ${{ github.event.inputs.debug }}
+        run: python monitor.py
